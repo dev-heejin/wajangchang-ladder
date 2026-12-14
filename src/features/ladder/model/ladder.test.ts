@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createGrid, draw, ROWS } from './ladder';
+import { createGrid, draw, ends, MIN_TOUCH, ROWS, touches, trace } from './ladder';
 
 const sizes = [3, 4, 5, 6, 7, 8];
 const names = (n: number) => Array.from({ length: n }, (_, i) => `P${i}`);
@@ -24,45 +24,53 @@ describe('추첨 불변식', () => {
 });
 
 describe('사다리 모양', () => {
-  it.each(sizes)('%i명: 모든 세로줄이 가로줄에 최소 한 번 닿는다', (n) => {
+  it.each(sizes)(`%i명: 모든 세로줄이 가로줄에 ${MIN_TOUCH}번 이상 닿는다`, (n) => {
     for (let t = 0; t < 500; t++) {
       const grid = createGrid(n);
-      for (let col = 0; col < n; col++) {
-        const touched = grid.some((line) => line[col - 1] || line[col]);
-        expect(touched).toBe(true);
-      }
+      for (let col = 0; col < n; col++)
+        expect(touches(grid, col)).toBeGreaterThanOrEqual(MIN_TOUCH);
     }
   });
 
-  it.each(sizes)('%i명: 같은 행에서 가로줄이 이웃끼리 붙지 않는다', (n) => {
+  it.each(sizes)('%i명: 끝점을 공유하는 가로줄이 없다', (n) => {
     for (let t = 0; t < 500; t++) {
-      for (const line of createGrid(n)) {
-        for (let g = 0; g + 1 < line.length; g++) {
-          expect(line[g] && line[g + 1]).toBe(false);
+      const keys = createGrid(n)
+        .flatMap(ends)
+        .map((e) => `${e.col}:${e.row}`);
+      expect(new Set(keys).size).toBe(keys.length);
+    }
+  });
+
+  it.each(sizes)('%i명: 같은 간격의 가로줄은 교차하지 않는다', (n) => {
+    for (let t = 0; t < 500; t++) {
+      const grid = createGrid(n);
+      for (const a of grid) {
+        for (const b of grid) {
+          if (a === b || a.gap !== b.gap) continue;
+          expect(Math.sign(a.row - b.row)).toBe(Math.sign(a.row + a.slope - b.row - b.slope));
         }
       }
     }
   });
 
-  it.each(sizes)('%i명: 가로줄을 한 번도 안 타는 경로가 없다', (n) => {
+  it.each(sizes)('%i명: 모든 끝점은 0..ROWS-1 행 안에 있고, 대각선도 생긴다', (n) => {
+    let diagonals = 0;
     for (let t = 0; t < 500; t++) {
-      const grid = createGrid(n);
-      for (let col = 0; col < n; col++) {
-        expect(movesAtLeastOnce(grid, col)).toBe(true);
+      for (const r of createGrid(n)) {
+        if (r.slope !== 0) diagonals++;
+        for (const e of ends(r)) {
+          expect(e.row).toBeGreaterThanOrEqual(0);
+          expect(e.row).toBeLessThan(ROWS);
+        }
       }
     }
+    expect(diagonals).toBeGreaterThan(0);
   });
 
-  it('행 수는 ROWS 와 같다', () => {
-    expect(createGrid(4)).toHaveLength(ROWS);
+  it.each(sizes)('%i명: 모든 경로가 가로줄을 최소 한 번 타고 순환 없이 끝난다', (n) => {
+    for (let t = 0; t < 500; t++) {
+      const grid = createGrid(n);
+      for (let col = 0; col < n; col++) expect(trace(grid, col).length).toBeGreaterThanOrEqual(2);
+    }
   });
 });
-
-function movesAtLeastOnce(grid: boolean[][], col: number): boolean {
-  const pos = col;
-  for (const line of grid) {
-    if (line[pos - 1]) return true;
-    if (line[pos]) return true;
-  }
-  return false;
-}

@@ -1,7 +1,8 @@
-import type { Dispatch } from 'react';
+import type { Dispatch, SVGProps } from 'react';
+import type { Grid } from '../model/ladder';
 import type { Action, State } from '../model/reducer';
 import { openSlots } from '../model/reducer';
-import { colPct, headPoint, LADDER_H, rungRects, segmentsFor, segStyle } from '../model/path';
+import { colPct, LADDER_H, partial, rungLines, segmentsFor, type Seg } from '../model/path';
 import { colorOf } from './palette';
 import { useTrace } from './useTrace';
 import { ArrowMark, GiftMark } from './icons';
@@ -60,41 +61,33 @@ export function LadderBoard({ state, dispatch }: Props) {
               ))}
             </div>
 
-            <div className="relative my-3.5 w-full" style={{ height: LADDER_H }}>
+            <svg className="my-3.5 block w-full" height={LADDER_H} aria-hidden="true">
               {names.map((_, i) => (
-                <div
+                <line
                   key={`col-${i}`}
-                  className="absolute top-0 w-[3px] rounded-sm bg-cream/15"
-                  style={{ left: `calc(${colPct(n, i)}% - 1.5px)`, height: LADDER_H }}
+                  x1={`${colPct(n, i)}%`}
+                  x2={`${colPct(n, i)}%`}
+                  y1={0}
+                  y2={LADDER_H}
+                  {...RAIL}
                 />
               ))}
-
-              {rungRects(result.grid, n).map((r, i) => (
-                <div
-                  key={`rung-${i}`}
-                  className="absolute h-[3px] rounded-sm bg-cream/15"
-                  style={{ left: `${r.left}%`, width: `${r.width}%`, top: r.top }}
-                />
+              {rungLines(result.grid, n).map((r, i) => (
+                <Line key={`rung-${i}`} seg={r} {...RAIL} />
               ))}
-
               {names.map((_, player) => {
                 if (!revealed[player] || frame?.player === player) return null;
-                const segs = segmentsFor(result.grid, n, player);
-                return segs.map((seg, i) => (
-                  <div
+                return segmentsFor(result.grid, n, player).map((seg, i) => (
+                  <Line
                     key={`done-${player}-${i}`}
-                    className="absolute rounded-[3px]"
-                    style={{
-                      ...segStyle(seg, 1, n),
-                      background: colorOf(player),
-                      opacity: player === last ? 0.78 : 0.28,
-                    }}
+                    seg={seg}
+                    stroke={colorOf(player)}
+                    strokeOpacity={player === last ? 0.78 : 0.28}
                   />
                 ));
               })}
-
               {frame && <ActiveTrace frame={frame} grid={result.grid} n={n} />}
-            </div>
+            </svg>
 
             <div className="flex gap-1.5">
               {result.slotNames.map((name, j) => (
@@ -186,33 +179,48 @@ export function LadderBoard({ state, dispatch }: Props) {
   );
 }
 
+const RAIL = { stroke: 'rgba(244,239,227,0.15)', strokeWidth: 3 };
+
+function Line({ seg, ...rest }: { seg: Seg } & SVGProps<SVGLineElement>) {
+  return (
+    <line
+      x1={`${seg.x1}%`}
+      y1={seg.y1}
+      x2={`${seg.x2}%`}
+      y2={seg.y2}
+      strokeWidth={4}
+      strokeLinecap="round"
+      {...rest}
+    />
+  );
+}
+
 function ActiveTrace({
   frame,
   grid,
   n,
 }: {
   frame: { player: number; idx: number; t: number };
-  grid: boolean[][];
+  grid: Grid;
   n: number;
 }) {
   const segs = segmentsFor(grid, n, frame.player);
   const upto = Math.min(frame.idx, segs.length - 1);
   const color = colorOf(frame.player);
-  const head = headPoint(segs[upto], frame.t, n);
+  const head = partial(segs[upto], frame.t);
 
   return (
     <>
       {segs.slice(0, upto + 1).map((seg, i) => (
-        <div
-          key={`live-${i}`}
-          className="absolute rounded-[3px]"
-          style={{ ...segStyle(seg, i === upto ? frame.t : 1, n), background: color }}
-        />
+        <Line key={`live-${i}`} seg={i === upto ? head : seg} stroke={color} />
       ))}
-      <div
-        aria-hidden="true"
-        className="absolute size-[18px] rounded-full shadow-[0_0_0_5px_rgba(244,239,227,0.12)]"
-        style={{ left: `calc(${head.pct}% - 9px)`, top: head.top - 9, background: color }}
+      <circle
+        cx={`${head.x2}%`}
+        cy={head.y2}
+        r={9}
+        fill={color}
+        stroke="rgba(244,239,227,0.12)"
+        strokeWidth={5}
       />
     </>
   );

@@ -29,7 +29,7 @@ export function useTrace(onDone: (player: number) => void) {
 
   const start = useCallback((player: number, segs: Seg[]) => {
     const durations = segs.map((s) =>
-      s.kind === 'h' ? H_DURATION : Math.max(V_MIN, s.h * V_MS_PER_PX),
+      s.kind === 'h' ? H_DURATION : Math.max(V_MIN, (s.y2 - s.y1) * V_MS_PER_PX),
     );
     const total = durations.reduce((a, b) => a + b, 0);
     const t0 = performance.now();
