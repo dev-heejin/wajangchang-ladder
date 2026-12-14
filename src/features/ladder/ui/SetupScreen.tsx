@@ -74,12 +74,6 @@ export function SetupScreen({ state, dispatch }: Props) {
           ))}
         </div>
 
-        {state.error && (
-          <p role="alert" className="mt-3 text-[13px] text-alert">
-            {state.error}
-          </p>
-        )}
-
         <div className="mt-4 flex">
           <button
             type="button"

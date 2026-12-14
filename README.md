@@ -17,6 +17,8 @@ src/features/ladder/
   model/ladder.test.ts   불변식 테스트
   model/path.ts          경로 → 좌표 구간
   model/reducer.ts       화면 상태 전이
+  model/characters.ts    캐릭터 이름 목록
+  ui/characters.tsx      캐릭터 일러스트 (SVG)
   ui/useTrace.ts         rAF 트레이싱 애니메이션
   ui/SetupScreen.tsx
   ui/LadderBoard.tsx
@@ -32,7 +34,7 @@ src/features/ladder/
 
 따라서 참가자 `i` 의 결과는 사다리가 어떻게 꼬이든 항상 `target[i]` 이다.
 사다리 생성은 "보기에 납득되는 경로"만 책임진다 — 모든 세로줄이 가로줄에
-최소 3번 닿고, 두 가로줄이 끝점을 공유하지 않는다.
+최소 `MIN_TOUCH`(5)번 닿고, 두 가로줄이 끝점을 공유하지 않는다.
 
 ## 대각선 가로줄
 

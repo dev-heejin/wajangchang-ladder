@@ -65,6 +65,17 @@ export const touches = (grid: Grid, col: number) =>
   grid.filter((r) => r.gap === col || r.gap + 1 === col).length;
 
 export function createGrid(n: number, rng: Rng = Math.random): Grid {
+  // 1단계에서 한 간격이 세로줄의 끝점을 거의 다 써 버리면 옆 간격이 못 채우는 경우가
+  // 드물게(0.2% 정도) 있다. 사다리 생성은 싸므로 조건을 만족할 때까지 다시 만든다.
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const grid = tryGrid(n, rng);
+    if (Array.from({ length: n }, (_, c) => touches(grid, c)).every((t) => t >= MIN_TOUCH))
+      return grid;
+  }
+  throw new Error('사다리를 만들지 못했습니다');
+}
+
+function tryGrid(n: number, rng: Rng): Grid {
   const gaps = n - 1;
   const grid: Grid = [];
   const pick = <T>(a: T[]) => a[Math.floor(rng() * a.length)];
@@ -93,7 +104,7 @@ export function createGrid(n: number, rng: Rng = Math.random): Grid {
         }
       }
     }
-    if (!cands.length) break; // 15행이면 일어나지 않는다. 테스트가 지킨다.
+    if (!cands.length) break; // createGrid 가 다시 시도한다
     grid.push(pick(cands));
   }
 

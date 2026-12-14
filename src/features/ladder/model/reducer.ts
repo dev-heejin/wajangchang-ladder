@@ -13,7 +13,6 @@ export type State = {
   revealed: boolean[];
   /** 방금 공개된 참가자 */
   last: number | null;
-  error: string;
 };
 
 export type Action =
@@ -32,14 +31,13 @@ export const initialState: State = {
   result: null,
   revealed: [],
   last: null,
-  error: '',
 };
 
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
     case 'setName': {
       const names = state.names.map((v, i) => (i === action.index ? action.value : v));
-      return { ...state, names, error: '' };
+      return { ...state, names };
     }
     case 'setCharacter': {
       // 다른 참가자가 쓰는 캐릭터는 못 고른다
@@ -56,7 +54,6 @@ export function reducer(state: State, action: Action): State {
         result: draw(names.length),
         revealed: names.map(() => false),
         last: null,
-        error: '',
       };
     }
     case 'reveal': {
@@ -73,7 +70,7 @@ export function reducer(state: State, action: Action): State {
         last: null,
       };
     case 'backToSetup':
-      return { ...state, screen: 'setup', last: null, error: '' };
+      return { ...state, screen: 'setup', last: null };
     default:
       return state;
   }
