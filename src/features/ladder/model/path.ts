@@ -1,7 +1,7 @@
 import { ends, ROWS, trace, type Grid } from './ladder';
 
 /** 사다리 세로 길이(px). 가로 좌표는 전부 %라서 폭에는 종속되지 않는다. */
-export const LADDER_H = 240;
+export const LADDER_H = 320;
 
 /** x 는 컨테이너 폭의 %, y 는 px */
 export type Seg = { kind: 'v' | 'h'; x1: number; y1: number; x2: number; y2: number };

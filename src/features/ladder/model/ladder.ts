@@ -28,10 +28,10 @@ export type Draw = {
 };
 
 /** 가로줄 끝점이 놓일 수 있는 행 수 */
-export const ROWS = 11;
+export const ROWS = 15;
 /** 세로줄마다 닿아야 하는 최소 가로줄 수 */
-export const MIN_TOUCH = 3;
-const EXTRA_P = 0.3;
+export const MIN_TOUCH = 5;
+const EXTRA_P = 0.5;
 /** 수평 2 : 대각선 2 */
 const SLOPES: Rung['slope'][] = [-1, 0, 0, 1];
 
@@ -93,7 +93,7 @@ export function createGrid(n: number, rng: Rng = Math.random): Grid {
         }
       }
     }
-    if (!cands.length) break; // 11행이면 일어나지 않는다. 테스트가 지킨다.
+    if (!cands.length) break; // 15행이면 일어나지 않는다. 테스트가 지킨다.
     grid.push(pick(cands));
   }
 
