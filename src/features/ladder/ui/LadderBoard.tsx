@@ -203,7 +203,7 @@ function Who({
   );
 }
 
-const RAIL = { stroke: 'rgba(244,239,227,0.15)', strokeWidth: 3 };
+const RAIL = { stroke: 'rgba(244,239,227,0.15)', strokeWidth: 5 };
 
 function Line({ seg, ...rest }: { seg: Seg } & SVGProps<SVGLineElement>) {
   return (
@@ -212,7 +212,7 @@ function Line({ seg, ...rest }: { seg: Seg } & SVGProps<SVGLineElement>) {
       y1={seg.y1}
       x2={`${seg.x2}%`}
       y2={seg.y2}
-      strokeWidth={4}
+      strokeWidth={6}
       strokeLinecap="round"
       {...rest}
     />
@@ -241,7 +241,7 @@ function ActiveTrace({
       <circle
         cx={`${head.x2}%`}
         cy={head.y2}
-        r={9}
+        r={10}
         fill={color}
         stroke="rgba(244,239,227,0.12)"
         strokeWidth={5}

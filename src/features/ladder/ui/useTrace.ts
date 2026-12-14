@@ -3,9 +3,9 @@ import type { Seg } from '../model/path';
 
 export type Frame = { player: number; idx: number; t: number };
 
-const H_DURATION = 160;
-const V_MS_PER_PX = 4.2;
-const V_MIN = 70;
+const H_DURATION = 280;
+const V_MS_PER_PX = 7.5;
+const V_MIN = 120;
 
 /**
  * 경로를 구간 단위로 실시간 트레이싱한다.
