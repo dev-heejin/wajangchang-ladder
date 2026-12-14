@@ -20,7 +20,7 @@ export function SetupScreen({ state, dispatch }: Props) {
           {state.names.map((value, i) => (
             <div
               key={i}
-              className="min-w-0 flex-[1_1_240px] rounded-xl border border-cream/15 bg-pine-800 py-1.5 pl-1.5 pr-2.5"
+              className="min-w-0 flex-[1_1_240px] rounded-xl border border-cream/15 bg-pine-800 py-2.5 pl-2.5 pr-4"
             >
               <div className="flex items-center gap-2.5">
                 <button
@@ -42,7 +42,7 @@ export function SetupScreen({ state, dispatch }: Props) {
                   maxLength={10}
                   placeholder={`이름 (비우면 ${CHARACTER_NAMES[state.characters[i]]})`}
                   onChange={(e) => dispatch({ type: 'setName', index: i, value: e.target.value })}
-                  className="min-w-0 flex-auto bg-transparent py-1.5 text-[15px] text-cream outline-none placeholder:text-sage-dim"
+                  className="min-w-0 flex-auto bg-transparent py-2.5 text-[15px] text-cream outline-none placeholder:text-sage-dim"
                 />
               </div>
               {open === i && (
@@ -91,7 +91,7 @@ export function SetupScreen({ state, dispatch }: Props) {
         </div>
 
         <p className="mt-4 border-t border-cream/10 pt-3.5 text-[13px] leading-relaxed text-sage">
-          캐릭터를 누르면 다른 캐릭터로 바꿀 수 있습니다. 이름은 비워도 됩니다
+          캐릭터를 누르면 다른 캐릭터로 바꿀 수 있습니다
         </p>
       </div>
       <div aria-hidden="true" className="h-[170px]" />
