@@ -1,7 +1,8 @@
 import type { Dispatch } from 'react';
 import type { Action, State } from '../model/reducer';
 import { MAX_PLAYERS, MIN_PLAYERS } from '../model/reducer';
-import { colorOf } from './palette';
+import { ANIMAL_NAMES } from '../model/animals';
+import { Animal } from './animals';
 import { CloseMark } from './icons';
 
 type Props = { state: State; dispatch: Dispatch<Action> };
@@ -14,7 +15,7 @@ export function SetupScreen({ state, dispatch }: Props) {
     <>
       <div className="rounded-[18px] border border-gold/20 bg-pine-700 p-5 shadow-[0_18px_40px_rgba(0,0,0,0.28)]">
         <div className="mb-3.5 flex items-center justify-between gap-3">
-          <h2 className="text-[17px] font-bold text-cream">참가자 이름</h2>
+          <h2 className="text-[17px] font-bold text-cream">참가자</h2>
           <span className="text-[13px] text-sage">
             {state.names.length} / {MAX_PLAYERS}명
           </span>
@@ -24,15 +25,16 @@ export function SetupScreen({ state, dispatch }: Props) {
           {state.names.map((value, i) => (
             <div
               key={i}
-              className="flex min-w-0 flex-[1_1_240px] items-center gap-2.5 rounded-xl border border-cream/15 bg-pine-800 py-2 pl-3 pr-2.5"
+              className="flex min-w-0 flex-[1_1_240px] items-center gap-2.5 rounded-xl border border-cream/15 bg-pine-800 py-1.5 pl-1.5 pr-2.5"
             >
-              <span
-                aria-hidden="true"
-                className="flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-pine-900"
-                style={{ background: colorOf(i) }}
+              <button
+                type="button"
+                aria-label={`참가자 ${i + 1} 동물 바꾸기`}
+                onClick={() => dispatch({ type: 'nextAnimal', index: i })}
+                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-cream/8 hover:bg-cream/15"
               >
-                {i + 1}
-              </span>
+                <Animal id={state.animals[i]} size={36} />
+              </button>
               <label htmlFor={`player-${i}`} className="sr-only">
                 참가자 {i + 1} 이름
               </label>
@@ -41,7 +43,7 @@ export function SetupScreen({ state, dispatch }: Props) {
                 type="text"
                 value={value}
                 maxLength={10}
-                placeholder="이름"
+                placeholder={`이름 (비우면 ${ANIMAL_NAMES[state.animals[i]]})`}
                 onChange={(e) => dispatch({ type: 'setName', index: i, value: e.target.value })}
                 className="min-w-0 flex-auto bg-transparent py-1.5 text-[15px] text-cream outline-none placeholder:text-sage-dim"
               />
@@ -84,8 +86,9 @@ export function SetupScreen({ state, dispatch }: Props) {
         </div>
 
         <ul className="mt-4 flex list-none flex-col gap-1.5 border-t border-cream/10 pt-3.5 text-[13px] leading-relaxed text-sage">
-          <li>결과는 완전순열로 뽑아 본인 이름이 나오지 않습니다</li>
-          <li>이름을 하나씩 눌러 순서대로 공개합니다</li>
+          <li>결과는 완전순열로 뽑아 본인이 나오지 않습니다</li>
+          <li>동물을 누르면 다른 동물로 바뀝니다. 이름은 비워도 됩니다</li>
+          <li>참가자를 하나씩 눌러 순서대로 공개합니다</li>
           <li>
             {MIN_PLAYERS}명부터 {MAX_PLAYERS}명까지 참여할 수 있습니다
           </li>

@@ -1,3 +1,4 @@
+import { ANIMAL_NAMES } from './animals';
 import { draw, type Draw } from './ladder';
 
 export const MIN_PLAYERS = 3;
@@ -5,7 +6,10 @@ export const MAX_PLAYERS = 8;
 
 export type State = {
   screen: 'setup' | 'ladder';
+  /** 비워 두면 동물 이름을 쓴다 */
   names: string[];
+  /** 참가자별 동물 번호 (ANIMAL_NAMES 인덱스). 서로 겹치지 않는다 */
+  animals: number[];
   result: Draw | null;
   revealed: boolean[];
   /** 방금 공개된 참가자 */
@@ -15,6 +19,7 @@ export type State = {
 
 export type Action =
   | { type: 'setName'; index: number; value: string }
+  | { type: 'nextAnimal'; index: number }
   | { type: 'addPlayer' }
   | { type: 'removePlayer'; index: number }
   | { type: 'start' }
@@ -26,6 +31,7 @@ export type Action =
 export const initialState: State = {
   screen: 'setup',
   names: Array(MIN_PLAYERS).fill(''),
+  animals: [...Array(MIN_PLAYERS).keys()],
   result: null,
   revealed: [],
   last: null,
@@ -38,26 +44,37 @@ export function reducer(state: State, action: Action): State {
       const names = state.names.map((v, i) => (i === action.index ? action.value : v));
       return { ...state, names, error: '' };
     }
+    case 'nextAnimal': {
+      const animals = [...state.animals];
+      animals[action.index] = nextFree(animals, action.index);
+      return { ...state, animals };
+    }
     case 'addPlayer': {
       if (state.names.length >= MAX_PLAYERS) return state;
-      return { ...state, names: [...state.names, ''], error: '' };
+      const animals = [...state.animals, -1];
+      animals[animals.length - 1] = nextFree(animals, animals.length - 1);
+      return { ...state, names: [...state.names, ''], animals, error: '' };
     }
     case 'removePlayer': {
       if (state.names.length <= MIN_PLAYERS) return state;
-      return { ...state, names: state.names.filter((_, i) => i !== action.index), error: '' };
+      const drop = (_: unknown, i: number) => i !== action.index;
+      return {
+        ...state,
+        names: state.names.filter(drop),
+        animals: state.animals.filter(drop),
+        error: '',
+      };
     }
     case 'start': {
       const names = state.names.map((v) => v.trim());
       if (names.length < MIN_PLAYERS) {
         return { ...state, error: `참가자는 ${MIN_PLAYERS}명 이상이어야 합니다.` };
       }
-      if (names.some((v) => !v)) {
-        return { ...state, error: '모든 참가자의 이름을 입력해 주세요.' };
-      }
       return {
+        ...state,
         screen: 'ladder',
         names,
-        result: draw(names),
+        result: draw(names.length),
         revealed: names.map(() => false),
         last: null,
         error: '',
@@ -72,7 +89,7 @@ export function reducer(state: State, action: Action): State {
     case 'reshuffle':
       return {
         ...state,
-        result: draw(state.names),
+        result: draw(state.names.length),
         revealed: state.names.map(() => false),
         last: null,
       };
@@ -82,6 +99,19 @@ export function reducer(state: State, action: Action): State {
       return state;
   }
 }
+
+/** index 참가자가 쓸 다음 동물: 지금 것의 다음부터 돌며 다른 참가자가 안 쓰는 첫 번째 */
+function nextFree(animals: number[], index: number): number {
+  const used = new Set(animals.filter((_, i) => i !== index));
+  let a = animals[index];
+  do a = (a + 1) % ANIMAL_NAMES.length;
+  while (used.has(a));
+  return a;
+}
+
+/** 참가자 i 의 표시 이름 */
+export const labelOf = (state: State, i: number) =>
+  state.names[i] || ANIMAL_NAMES[state.animals[i]];
 
 /** 슬롯 j가 공개되었는지 */
 export function openSlots(state: State): boolean[] {

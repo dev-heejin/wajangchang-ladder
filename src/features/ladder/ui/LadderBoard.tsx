@@ -1,7 +1,8 @@
 import type { Dispatch, SVGProps } from 'react';
 import type { Grid } from '../model/ladder';
 import type { Action, State } from '../model/reducer';
-import { openSlots } from '../model/reducer';
+import { labelOf, openSlots } from '../model/reducer';
+import { Animal } from './animals';
 import { colPct, LADDER_H, partial, rungLines, segmentsFor, type Seg } from '../model/path';
 import { colorOf } from './palette';
 import { useTrace } from './useTrace';
@@ -10,7 +11,7 @@ import { ArrowMark, GiftMark } from './icons';
 type Props = { state: State; dispatch: Dispatch<Action> };
 
 export function LadderBoard({ state, dispatch }: Props) {
-  const { names, result, revealed, last } = state;
+  const { names, animals, result, revealed, last } = state;
   const { frame, start, stop } = useTrace((player) => dispatch({ type: 'reveal', index: player }));
 
   if (!result) return null;
@@ -44,7 +45,7 @@ export function LadderBoard({ state, dispatch }: Props) {
         <div className="overflow-x-auto overflow-y-hidden">
           <div className="relative" style={{ minWidth: n * 64 }}>
             <div className="flex gap-1.5">
-              {names.map((name, i) => (
+              {names.map((_, i) => (
                 <button
                   key={i}
                   type="button"
@@ -54,9 +55,10 @@ export function LadderBoard({ state, dispatch }: Props) {
                     borderColor: colorOf(i),
                     background: revealed[i] ? `${colorOf(i)}2E` : 'rgba(244,239,227,0.04)',
                   }}
-                  className="h-[46px] min-w-0 flex-1 truncate rounded-xl border-2 px-1.5 text-[13px] font-bold text-cream disabled:cursor-default"
+                  className="flex h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-1 text-[12px] font-bold text-cream disabled:cursor-default"
                 >
-                  {name}
+                  <Animal id={animals[i]} size={26} />
+                  <span className="w-full truncate">{labelOf(state, i)}</span>
                 </button>
               ))}
             </div>
@@ -90,18 +92,23 @@ export function LadderBoard({ state, dispatch }: Props) {
             </svg>
 
             <div className="flex gap-1.5">
-              {result.slotNames.map((name, j) => (
+              {result.slotPlayer.map((p, j) => (
                 <div
                   key={`slot-${j}`}
                   className={[
-                    'flex h-[60px] min-w-0 flex-1 items-center justify-center rounded-xl border-2 px-1.5',
+                    'flex h-[60px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-1',
                     slotOpen[j]
                       ? 'border-solid border-gold/55 bg-gold/10'
                       : 'border-dashed border-cream/20 bg-cream/3 text-sage-dim',
                   ].join(' ')}
                 >
                   {slotOpen[j] ? (
-                    <span className="truncate text-[13px] font-bold text-cream">{name}</span>
+                    <>
+                      <Animal id={animals[p]} size={24} />
+                      <span className="w-full truncate text-center text-[12px] font-bold text-cream">
+                        {labelOf(state, p)}
+                      </span>
+                    </>
                   ) : (
                     <GiftMark />
                   )}
@@ -114,15 +121,15 @@ export function LadderBoard({ state, dispatch }: Props) {
 
       {last !== null && !busy && (
         <div className="mt-3.5 flex items-center justify-center gap-2.5 rounded-2xl border border-gold/30 bg-gold/10 px-4 py-3">
-          <span className="text-[15px] font-bold" style={{ color: colorOf(last) }}>
-            {names[last]}
-          </span>
+          <Who state={state} i={last} className="text-[15px]" color={colorOf(last)} />
           <span className="text-gold">
             <ArrowMark />
           </span>
-          <span className="text-[15px] font-bold text-cream">
-            {result.slotNames[result.endOf[last]]}
-          </span>
+          <Who
+            state={state}
+            i={result.slotPlayer[result.endOf[last]]}
+            className="text-[15px] text-cream"
+          />
         </div>
       )}
 
@@ -156,26 +163,43 @@ export function LadderBoard({ state, dispatch }: Props) {
         <div className="mt-4 rounded-[18px] border border-gold/20 bg-pine-700 p-4">
           <h2 className="mb-3 text-[15px] font-bold text-gold">전체 결과</h2>
           <div className="flex flex-wrap gap-x-5 gap-y-2.5">
-            {names.map((name, i) => (
+            {names.map((_, i) => (
               <div key={`sum-${i}`} className="flex min-w-0 flex-[1_1_200px] items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className="size-2.5 shrink-0 rounded-full"
-                  style={{ background: colorOf(i) }}
-                />
-                <span className="truncate text-sm font-bold text-cream">{name}</span>
+                <Who state={state} i={i} className="text-sm" color={colorOf(i)} />
                 <span className="text-sage-dim">
                   <ArrowMark width={16} />
                 </span>
-                <span className="truncate text-sm text-cream/85">
-                  {result.slotNames[result.endOf[i]]}
-                </span>
+                <Who
+                  state={state}
+                  i={result.slotPlayer[result.endOf[i]]}
+                  className="text-sm text-cream/85"
+                />
               </div>
             ))}
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+/** 동물 + 표시 이름 */
+function Who({
+  state,
+  i,
+  className,
+  color,
+}: {
+  state: State;
+  i: number;
+  className: string;
+  color?: string;
+}) {
+  return (
+    <span className={`flex min-w-0 items-center gap-1.5 font-bold ${className}`} style={{ color }}>
+      <Animal id={state.animals[i]} size={22} />
+      <span className="truncate">{labelOf(state, i)}</span>
+    </span>
   );
 }
 
