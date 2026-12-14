@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-pine-900: #0b241e;
+  --color-pine-800: #0e2c24;
+  --color-pine-700: #12352c;
+  --color-cream: #f4efe3;
+  --color-sage: #a6c0b3;
+  --color-sage-dim: #7e9a8c;
+  --color-gold: #e8c170;
+  --color-berry: #c0392b;
+  --color-alert: #f4a79f;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-pine-900);
+  font-family:
+    'Noto Sans KR',
+    system-ui,
+    -apple-system,
+    'Apple SD Gothic Neo',
+    'Malgun Gothic',
+    sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
