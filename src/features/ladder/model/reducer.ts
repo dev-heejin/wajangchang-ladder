@@ -18,7 +18,7 @@ export type State = {
 
 export type Action =
   | { type: 'setName'; index: number; value: string }
-  | { type: 'nextCharacter'; index: number }
+  | { type: 'setCharacter'; index: number; id: number }
   | { type: 'start' }
   | { type: 'reveal'; index: number }
   | { type: 'revealAll' }
@@ -41,9 +41,10 @@ export function reducer(state: State, action: Action): State {
       const names = state.names.map((v, i) => (i === action.index ? action.value : v));
       return { ...state, names, error: '' };
     }
-    case 'nextCharacter': {
-      const characters = [...state.characters];
-      characters[action.index] = nextFree(characters, action.index);
+    case 'setCharacter': {
+      // 다른 참가자가 쓰는 캐릭터는 못 고른다
+      if (state.characters.some((c, i) => c === action.id && i !== action.index)) return state;
+      const characters = state.characters.map((c, i) => (i === action.index ? action.id : c));
       return { ...state, characters };
     }
     case 'start': {
@@ -76,15 +77,6 @@ export function reducer(state: State, action: Action): State {
     default:
       return state;
   }
-}
-
-/** index 참가자가 쓸 다음 캐릭터: 지금 것의 다음부터 돌며 다른 참가자가 안 쓰는 첫 번째 */
-function nextFree(characters: number[], index: number): number {
-  const used = new Set(characters.filter((_, i) => i !== index));
-  let a = characters[index];
-  do a = (a + 1) % CHARACTER_NAMES.length;
-  while (used.has(a));
-  return a;
 }
 
 /** 참가자 i 의 표시 이름 */
