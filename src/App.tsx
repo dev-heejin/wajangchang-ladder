@@ -40,7 +40,7 @@ export default function App() {
         <header className="mb-5 flex flex-col items-center gap-1.5 text-center">
           <TreeMark />
           <h1 className="text-[clamp(26px,7vw,38px)] font-black leading-tight tracking-tight text-cream">
-            크리스마스 사다리타기
+            2026 와장창마스 사다리타기
           </h1>
         </header>
 

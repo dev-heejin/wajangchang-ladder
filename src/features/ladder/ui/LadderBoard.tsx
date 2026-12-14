@@ -2,7 +2,7 @@ import type { Dispatch, SVGProps } from 'react';
 import type { Grid } from '../model/ladder';
 import type { Action, State } from '../model/reducer';
 import { labelOf, openSlots } from '../model/reducer';
-import { Animal } from './animals';
+import { Character } from './characters';
 import { colPct, LADDER_H, partial, rungLines, segmentsFor, type Seg } from '../model/path';
 import { colorOf } from './palette';
 import { useTrace } from './useTrace';
@@ -11,7 +11,7 @@ import { ArrowMark, GiftMark } from './icons';
 type Props = { state: State; dispatch: Dispatch<Action> };
 
 export function LadderBoard({ state, dispatch }: Props) {
-  const { names, animals, result, revealed, last } = state;
+  const { names, characters, result, revealed, last } = state;
   const { frame, start, stop } = useTrace((player) => dispatch({ type: 'reveal', index: player }));
 
   if (!result) return null;
@@ -57,7 +57,7 @@ export function LadderBoard({ state, dispatch }: Props) {
                   }}
                   className="flex h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-1 text-[12px] font-bold text-cream disabled:cursor-default"
                 >
-                  <Animal id={animals[i]} size={26} />
+                  <Character id={characters[i]} size={26} />
                   <span className="w-full truncate">{labelOf(state, i)}</span>
                 </button>
               ))}
@@ -104,7 +104,7 @@ export function LadderBoard({ state, dispatch }: Props) {
                 >
                   {slotOpen[j] ? (
                     <>
-                      <Animal id={animals[p]} size={24} />
+                      <Character id={characters[p]} size={24} />
                       <span className="w-full truncate text-center text-[12px] font-bold text-cream">
                         {labelOf(state, p)}
                       </span>
@@ -183,7 +183,7 @@ export function LadderBoard({ state, dispatch }: Props) {
   );
 }
 
-/** 동물 + 표시 이름 */
+/** 캐릭터 + 표시 이름 */
 function Who({
   state,
   i,
@@ -197,7 +197,7 @@ function Who({
 }) {
   return (
     <span className={`flex min-w-0 items-center gap-1.5 font-bold ${className}`} style={{ color }}>
-      <Animal id={state.animals[i]} size={22} />
+      <Character id={state.characters[i]} size={22} />
       <span className="truncate">{labelOf(state, i)}</span>
     </span>
   );

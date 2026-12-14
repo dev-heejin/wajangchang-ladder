@@ -63,19 +63,6 @@ export function ArrowMark({ width = 18 }: { width?: number }) {
   );
 }
 
-export function CloseMark() {
-  return (
-    <svg aria-hidden="true" width="13" height="13" viewBox="0 0 12 12">
-      <path
-        d="M1 1 L11 11 M11 1 L1 11"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export function TreeBand() {
   return (
     <svg
