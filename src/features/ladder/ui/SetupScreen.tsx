@@ -16,8 +16,6 @@ export function SetupScreen({ state, dispatch }: Props) {
   return (
     <>
       <div className="rounded-[18px] border border-gold/20 bg-pine-700 p-5 shadow-[0_18px_40px_rgba(0,0,0,0.28)]">
-        <h2 className="mb-3.5 text-[17px] font-bold text-cream">참가자 3명</h2>
-
         <div className="flex flex-wrap gap-2.5">
           {state.names.map((value, i) => (
             <div
@@ -92,11 +90,9 @@ export function SetupScreen({ state, dispatch }: Props) {
           </button>
         </div>
 
-        <ul className="mt-4 flex list-none flex-col gap-1.5 border-t border-cream/10 pt-3.5 text-[13px] leading-relaxed text-sage">
-          <li>결과는 완전순열로 뽑아 본인이 나오지 않습니다</li>
-          <li>캐릭터를 누르면 다른 캐릭터로 바꿀 수 있습니다. 이름은 비워도 됩니다</li>
-          <li>참가자를 하나씩 눌러 순서대로 공개합니다</li>
-        </ul>
+        <p className="mt-4 border-t border-cream/10 pt-3.5 text-[13px] leading-relaxed text-sage">
+          캐릭터를 누르면 다른 캐릭터로 바꿀 수 있습니다. 이름은 비워도 됩니다
+        </p>
       </div>
       <div aria-hidden="true" className="h-[170px]" />
     </>
