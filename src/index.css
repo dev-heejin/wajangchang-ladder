@@ -30,3 +30,57 @@ body {
     sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* 타이틀: 금빛 광택이 쓸고 지나가고, 주변 별이 깜빡인다 */
+.title-shimmer {
+  background: linear-gradient(
+    105deg,
+    var(--color-cream) 0%,
+    var(--color-cream) 38%,
+    #fff6d2 46%,
+    var(--color-gold) 50%,
+    #fff6d2 54%,
+    var(--color-cream) 62%,
+    var(--color-cream) 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 3.4s ease-in-out infinite;
+}
+.sparkle {
+  position: absolute;
+  color: var(--color-gold);
+  animation: twinkle 1.9s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shimmer {
+  0% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -130% 0;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.6) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(25deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-shimmer,
+  .sparkle {
+    animation: none;
+  }
+  .title-shimmer {
+    color: var(--color-cream);
+    background: none;
+  }
+}

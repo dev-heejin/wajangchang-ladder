@@ -39,9 +39,26 @@ export default function App() {
       <div className="relative mx-auto max-w-[720px] px-4 pb-11 pt-7">
         <header className="mb-5 flex flex-col items-center gap-1.5 text-center">
           <TreeMark />
-          <h1 className="text-[clamp(26px,7vw,38px)] font-black leading-tight tracking-tight text-cream">
-            2026 와장창마스 사다리타기
-          </h1>
+          <div className="relative">
+            <span aria-hidden="true" className="sparkle -left-4 -top-2 text-sm">
+              ✦
+            </span>
+            <span
+              aria-hidden="true"
+              className="sparkle -right-5 top-1 text-lg [animation-delay:0.7s]"
+            >
+              ✦
+            </span>
+            <span
+              aria-hidden="true"
+              className="sparkle -bottom-3 left-1/3 text-xs [animation-delay:1.3s]"
+            >
+              ✦
+            </span>
+            <h1 className="title-shimmer text-[clamp(26px,7vw,38px)] font-black leading-tight tracking-tight">
+              2026 와장창마스 사다리타기
+            </h1>
+          </div>
         </header>
 
         {state.screen === 'setup' ? (
